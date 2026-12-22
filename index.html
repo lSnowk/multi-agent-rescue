@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>协同搜救实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#152e3c;font:14px "Microsoft Yahei",sans-serif}
+main,header>div{width:min(1220px,94%);margin:auto}header{background:#fff;border-bottom:1px solid #dce5e9}
+header>div,.row,nav,footer{display:flex;align-items:center;gap:12px}header>div{height:70px}
+h1,h2,p{margin:0}h1{font-size:20px}h2{font-size:16px}small,label,p{color:#637989;font-size:13px}small{font-family:Consolas,monospace}
+nav{margin-left:48px;height:100%}button,select,input{font:inherit;color:inherit;border-radius:7px;border:1px solid #d2dfe3;background:white;padding:9px 13px;cursor:pointer}
+button:hover{background:#edf7f6}button:disabled{opacity:.5;cursor:default}nav button{height:100%;border:0;border-radius:0;border-bottom:3px solid transparent;font-weight:bold}
+.active{color:#007e72;border-color:#07988a}.push{margin-left:auto}.primary{background:#047d71;color:white;border-color:#047d71;font-weight:bold;min-width:116px}.primary:hover{background:#08685e}
+main{padding:22px 0}.stats,.layout{display:grid;gap:16px}.stats{grid-template-columns:repeat(5,1fr);margin-bottom:16px}
+article,aside,.stats>div{background:white;border:1px solid #dde6e9;border-radius:12px;padding:19px;box-shadow:0 3px 6px #0c344204}
+.stats>div{padding:14px 20px}.stats b{font:600 27px Consolas,monospace;display:block;margin-top:6px}.stats div:first-child b{color:#007c70}
+.layout{grid-template-columns:minmax(0,1fr) 326px;align-items:start}
+canvas{width:100%;display:block;border-radius:7px;background:#102536;margin:14px 0}
+footer{flex-wrap:wrap}.tag{font-size:12px;color:#08796d;background:#def6ef;border-radius:5px;padding:5px 9px}
+.legend{display:flex;gap:16px;justify-content:center;color:#5e7380;font-size:12px;margin-bottom:16px;flex-wrap:wrap}
+i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+hr{border:0;border-top:1px solid #e2eaee;margin:17px 0}label{display:block;margin:16px 0 7px}output{float:right;color:#02796f;font-weight:bold}
+aside select,input[type=range]{width:100%}input[type=range]{margin:2px 0;padding:0;accent-color:#078377}input[type=number]{min-width:0;width:100%}
+#team{display:grid;gap:9px;margin-top:14px}#team div{display:flex;align-items:center;gap:7px;font-size:13px}#team small{margin-left:auto}
+#team i{border-radius:50%}p{line-height:1.8;margin-top:12px}table{width:100%;border-collapse:collapse;margin:20px 0;white-space:nowrap}td,th{text-align:right;padding:15px;border-bottom:1px solid #e2eaee}th{color:#5d7482;background:#f3f7f8}td:first-child,th:first-child{text-align:left}tbody tr:last-child{color:#007b6d;background:#edfaf6}
+[hidden]{display:none!important}.wrap{flex-wrap:wrap}.scroll{overflow:auto}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.stats{gap:5px}.stats>div{padding:9px}.stats b{font-size:19px}header small{display:none}}
+@media(max-width:630px){nav{margin-left:auto;gap:0}nav button{padding:7px}h1{font-size:16px}.stats{grid-template-columns:repeat(3,1fr)}article{padding:10px}.row{flex-wrap:wrap}.legend{gap:6px}header svg{display:none}}
+@media(max-width:630px){main{padding:10px 0}.layout,.scroll,article,aside{min-width:0}footer{gap:6px}footer button,footer select{font-size:14px;padding:10px 7px;min-height:42px}footer .primary{min-width:91px}.stats{margin-bottom:10px}.stats>div{font-size:13px}.stats b{font-size:17px}header>div{height:56px}input[type=number],aside select{font-size:16px}#lab article{min-width:0}nav{gap:1px}nav button{font-size:13px}}</style></head>
+<body><header><div>
+<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#047d71"/><g fill="none" stroke="white" stroke-width="2"><circle cx="18" cy="18" r="11"/><path d="M18 3v6m0 18v6M3 18h6m18 0h6M18 13v10m-5-5h10"/></g></svg>
+<h1>协同搜救实验室</h1><nav><button class="active" id="live">实时仿真</button><button id="compare">对照实验</button></nav><small class="push">浏览器仿真　/　32 × 22</small></div></header>
+<main><section id="sim">
+<div class="stats"><div>已救援目标<b id="rescued"></b></div><div>任务步数<b id="steps"></b></div><div>地图覆盖率<b id="coverage"></b></div><div>重复探索率<b id="repeat"></b></div><div>通信开销<b id="bytes"></b></div></div>
+<div class="layout"><article>
+<div class="row"><h2>灾区地图</h2><span class="tag" id="status"></span><label class="push" style="margin-block:0"><input type="checkbox" id="truth" checked> 显示全图</label></div>
+<canvas width="1280" height="880" id="map"></canvas>
+<div class="legend"><span><i style="background:#132939"></i>未知区域</span><span><i style="background:#226064"></i>已探索</span><span><i style="background:#758999"></i>障碍物</span><span>🟧 待救援</span><span>✓ 已救援</span><span>┄ 通信链路</span></div>
+<footer><button id="play" class="primary"></button><button id="step">单步</button><button id="reset">↺ 重置</button><select class="push" id="speed" aria-label="播放速度"><option value="600">0.5× 速度</option><option value="300" selected>1× 速度</option><option value="150">2× 速度</option><option value="60">5× 速度</option></select></footer>
+</article>
+<aside><h2>仿真设置</h2><label for="mode">搜索策略</label><select id="mode"><option value="0">随机搜索</option><option value="1">贪心探索</option><option value="2">独立强化学习</option><option value="3" selected>协同强化学习 · 信息共享</option></select>
+<label for="seed">地图种子</label><div class="row"><input type="number" id="seed" value="42" min="0" max="999999"><button style="white-space:nowrap" id="shuffle">换一张</button></div>
+<label for="count">机器人数量<output id="num"></output></label><input id="count" type="range" min="1" max="8" value="4">
+<label for="range">通信半径<output id="rad"></output></label><input id="range" type="range" min="0" max="40" value="10">
+<label for="period">通信间隔<output id="per"></output></label><input id="period" type="range" min="1" max="20" value="3">
+<hr><div class="row"><h2>任务分配</h2><small class="push" id="links"></small></div><div id="team"></div>
+<p>每台机器人只能感知周围 5 × 5 格。全图仅供观察，切换视图不会改变决策。调整参数将重新开始。</p>
+</aside></div></section>
+<section id="lab" hidden><article><div class="row wrap"><h2>四组策略对比</h2><select id="samples" class="push"><option>10</option><option selected>30</option><option>50</option><option>100</option></select> 张地图<button class="primary" id="run">运行实验</button><button id="csv" disabled>导出 CSV</button></div>
+<p id="config"></p><div class="scroll"><table><thead><tr><th>策略</th><th>成功率</th><th>成功局平均步数</th><th>平均救援数</th><th>覆盖率</th><th>重复探索率</th><th>通信量 / KiB</th></tr></thead><tbody id="results"></tbody></table></div>
+<p id="progress"></p><hr><h2>如何解读结果</h2><p>每组使用相同的连续地图种子。180 步内救出全部 8 个目标计为成功。无成功局时完成时间显示为「—」。覆盖率按可通行格计算，重复探索率统计机器人落在团队已到过位置的比例。通信量按双向发送的逻辑数据包估算。</p>
+<p>可在实时仿真中调整机器人数量、通信半径和间隔，再返回此页重新运行。完整单因素实验见 <a href="summary.csv" download>实验汇总</a> 和 <a href="runs.csv" download>逐局记录</a>。</p></article></section></main>
+<script src="engine.js"></script><script src="model.js"></script><script src="app.js"></script></body></html>
+
