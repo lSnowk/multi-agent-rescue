@@ -1,4 +1,4 @@
-mode,seed,count,range,period,t,success,rescued,coverage,repeat,bytes
+﻿mode,seed,count,range,period,t,success,rescued,coverage,repeat,bytes
 0,1000,4,0,0,180,0,2,69.14285714285714,79.44444444444444,0
 0,1001,4,0,0,180,0,2,63.23529411764706,79.30555555555556,0
 0,1002,4,0,0,180,0,4,56.72371638141809,77.63888888888889,0
